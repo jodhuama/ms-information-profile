@@ -1,0 +1,1074 @@
+openapi: 3.1.0
+info:
+  title: API BS Information Profile V1
+  version: 1.0.0
+  summary: Parámetros y catálogos de los oficios judiciales.
+  description: 'Permite registrar, actualizar y consultar los parámetros y catálogos de los oficios judiciales, las listas de personas mediáticas y sensibles, y los tipos de reporte.'
+x-bcp-api-id: information-profile
+x-bcp-api-type: BS
+externalDocs:
+  description: Más información.
+  url: ./docs/README.md
+servers:
+- url: /
+tags:
+- name: CR - Information Profile
+  description: Parámetros y catálogos de los oficios judiciales.
+- name: BQ - Legal Basis
+  description: Listas de personas mediáticas y sensibles.
+- name: BQ - Report Type
+  description: Tipos de reporte disponibles.
+- name: BQ - Non Working Day
+  description: Días no hábiles del calendario de plazos.
+- name: BQ - Legal Basis Load
+  description: Carga masiva de bases restringidas por tipo de base.
+paths:
+  /information-profiles/register:
+    post:
+      tags:
+      - CR - Information Profile
+      operationId: registerCatalogItem
+      summary: Registrar un parámetro o catálogo.
+      description: Registra un elemento en un catálogo. El código no se puede cambiar después de creado. Con catalogType igual a feriado registra un día no hábil del calendario.
+      parameters:
+      - $ref: '#/components/parameters/AuthorizationHeader'
+      - $ref: '#/components/parameters/RequestIdHeader'
+      - $ref: '#/components/parameters/RequestDateHeader'
+      - $ref: '#/components/parameters/AppCodeHeader'
+      - $ref: '#/components/parameters/CallerNameHeader'
+      - $ref: '#/components/parameters/OcpApimSubscriptionKeyHeader'
+      requestBody:
+        $ref: '#/components/requestBodies/RegisterCatalogItemRequest'
+      responses:
+        '201':
+          $ref: '#/components/responses/201RegisterCatalogItemResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequestResponse'
+        '401':
+          $ref: '#/components/responses/401UnauthorizedResponse'
+        '404':
+          $ref: '#/components/responses/404NotFoundResponse'
+        '409':
+          $ref: '#/components/responses/409ConflictResponse'
+        '429':
+          $ref: '#/components/responses/429TooManyRequestsResponse'
+        '500':
+          $ref: '#/components/responses/500InternalServerErrorResponse'
+        '504':
+          $ref: '#/components/responses/504GatewayTimeoutResponse'
+  /information-profiles/{informationProfileId}/update:
+    patch:
+      tags:
+      - CR - Information Profile
+      operationId: updateCatalogItem
+      summary: Actualizar un parámetro o catálogo.
+      description: Cambia el texto, el orden o el estado de un elemento. El código no cambia.
+      parameters:
+      - $ref: '#/components/parameters/AuthorizationHeader'
+      - $ref: '#/components/parameters/RequestIdHeader'
+      - $ref: '#/components/parameters/RequestDateHeader'
+      - $ref: '#/components/parameters/AppCodeHeader'
+      - $ref: '#/components/parameters/CallerNameHeader'
+      - $ref: '#/components/parameters/OcpApimSubscriptionKeyHeader'
+      - $ref: '#/components/parameters/InformationProfileIdPath'
+      requestBody:
+        $ref: '#/components/requestBodies/UpdateCatalogItemRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/200CatalogItemResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequestResponse'
+        '401':
+          $ref: '#/components/responses/401UnauthorizedResponse'
+        '404':
+          $ref: '#/components/responses/404NotFoundResponse'
+        '429':
+          $ref: '#/components/responses/429TooManyRequestsResponse'
+        '500':
+          $ref: '#/components/responses/500InternalServerErrorResponse'
+        '504':
+          $ref: '#/components/responses/504GatewayTimeoutResponse'
+  /information-profiles/retrieve:
+    get:
+      tags:
+      - CR - Information Profile
+      operationId: listCatalogItems
+      summary: Listar parámetros o catálogos.
+      description: Lista los elementos de un tipo de catálogo, paginados. Por defecto solo devuelve los activos.
+      parameters:
+      - $ref: '#/components/parameters/AuthorizationHeader'
+      - $ref: '#/components/parameters/RequestIdHeader'
+      - $ref: '#/components/parameters/RequestDateHeader'
+      - $ref: '#/components/parameters/AppCodeHeader'
+      - $ref: '#/components/parameters/CallerNameHeader'
+      - $ref: '#/components/parameters/OcpApimSubscriptionKeyHeader'
+      - $ref: '#/components/parameters/CatalogTypeQuery'
+      - $ref: '#/components/parameters/ActiveIndicatorQuery'
+      - $ref: '#/components/parameters/LimitQuery'
+      - $ref: '#/components/parameters/OffsetQuery'
+      responses:
+        '200':
+          $ref: '#/components/responses/200ListCatalogItemsResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequestResponse'
+        '401':
+          $ref: '#/components/responses/401UnauthorizedResponse'
+        '404':
+          $ref: '#/components/responses/404NotFoundResponse'
+        '429':
+          $ref: '#/components/responses/429TooManyRequestsResponse'
+        '500':
+          $ref: '#/components/responses/500InternalServerErrorResponse'
+        '504':
+          $ref: '#/components/responses/504GatewayTimeoutResponse'
+  /information-profiles/{informationProfileId}/retrieve:
+    get:
+      tags:
+      - CR - Information Profile
+      operationId: getCatalogItem
+      summary: Obtener un parámetro o catálogo.
+      description: Devuelve un elemento de catálogo por su identificador.
+      parameters:
+      - $ref: '#/components/parameters/AuthorizationHeader'
+      - $ref: '#/components/parameters/RequestIdHeader'
+      - $ref: '#/components/parameters/RequestDateHeader'
+      - $ref: '#/components/parameters/AppCodeHeader'
+      - $ref: '#/components/parameters/CallerNameHeader'
+      - $ref: '#/components/parameters/OcpApimSubscriptionKeyHeader'
+      - $ref: '#/components/parameters/InformationProfileIdPath'
+      responses:
+        '200':
+          $ref: '#/components/responses/200CatalogItemResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequestResponse'
+        '401':
+          $ref: '#/components/responses/401UnauthorizedResponse'
+        '404':
+          $ref: '#/components/responses/404NotFoundResponse'
+        '429':
+          $ref: '#/components/responses/429TooManyRequestsResponse'
+        '500':
+          $ref: '#/components/responses/500InternalServerErrorResponse'
+        '504':
+          $ref: '#/components/responses/504GatewayTimeoutResponse'
+  /information-profiles/legal-bases/execute:
+    post:
+      tags:
+      - BQ - Legal Basis
+      operationId: executeLegalBasisLoad
+      summary: Cargar personas mediáticas y sensibles.
+      description: Procesa un archivo de Document Directory de forma asíncrona. Responde 202 con el identificador del lote.
+      x-meta:
+        estado: DCOM
+        casosDeUso:
+        - MAE-06
+      parameters:
+      - $ref: '#/components/parameters/AuthorizationHeader'
+      - $ref: '#/components/parameters/RequestIdHeader'
+      - $ref: '#/components/parameters/RequestDateHeader'
+      - $ref: '#/components/parameters/AppCodeHeader'
+      - $ref: '#/components/parameters/CallerNameHeader'
+      - $ref: '#/components/parameters/OcpApimSubscriptionKeyHeader'
+      requestBody:
+        $ref: '#/components/requestBodies/ExecuteLegalBasisLoadRequest'
+      responses:
+        '202':
+          $ref: '#/components/responses/202ExecuteLegalBasisLoadResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequestResponse'
+        '401':
+          $ref: '#/components/responses/401UnauthorizedResponse'
+        '404':
+          $ref: '#/components/responses/404NotFoundResponse'
+        '409':
+          $ref: '#/components/responses/409ConflictResponse'
+        '429':
+          $ref: '#/components/responses/429TooManyRequestsResponse'
+        '500':
+          $ref: '#/components/responses/500InternalServerErrorResponse'
+        '504':
+          $ref: '#/components/responses/504GatewayTimeoutResponse'
+  /legal-basis/{baseType}/execute:
+    post:
+      tags:
+      - BQ - Legal Basis Load
+      operationId: executeLegalBasisLoadByBaseType
+      summary: Carga masiva de bases.
+      description: Procesa un archivo de Document Directory para la base indicada en la ruta. Responde 202 con el identificador del lote.
+      x-meta:
+        estado: propuesto
+      parameters:
+      - $ref: '#/components/parameters/AuthorizationHeader'
+      - $ref: '#/components/parameters/RequestIdHeader'
+      - $ref: '#/components/parameters/RequestDateHeader'
+      - $ref: '#/components/parameters/AppCodeHeader'
+      - $ref: '#/components/parameters/CallerNameHeader'
+      - $ref: '#/components/parameters/OcpApimSubscriptionKeyHeader'
+      - name: baseType
+        in: path
+        required: true
+        description: Tipo de base a cargar.
+        schema:
+          type: string
+          enum:
+          - PEP_MEDIATICOS
+          - SENSIBLES
+      requestBody:
+        $ref: '#/components/requestBodies/ExecuteLegalBasisByBaseTypeRequest'
+      responses:
+        '202':
+          $ref: '#/components/responses/202ExecuteLegalBasisByBaseTypeResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequestResponse'
+        '401':
+          $ref: '#/components/responses/401UnauthorizedResponse'
+        '409':
+          $ref: '#/components/responses/409ConflictResponse'
+        '429':
+          $ref: '#/components/responses/429TooManyRequestsResponse'
+        '500':
+          $ref: '#/components/responses/500InternalServerErrorResponse'
+        '504':
+          $ref: '#/components/responses/504GatewayTimeoutResponse'
+  /information-profiles/legal-bases/retrieve:
+    get:
+      tags:
+      - BQ - Legal Basis
+      operationId: listLegalBasis
+      summary: Listar personas mediáticas y sensibles.
+      description: Lista las personas mediáticas y sensibles, con filtros por tipo de lista y estado.
+      x-meta:
+        estado: DCOM
+        casosDeUso:
+        - RGL-09
+        - ORD-04
+      parameters:
+      - $ref: '#/components/parameters/AuthorizationHeader'
+      - $ref: '#/components/parameters/RequestIdHeader'
+      - $ref: '#/components/parameters/RequestDateHeader'
+      - $ref: '#/components/parameters/AppCodeHeader'
+      - $ref: '#/components/parameters/CallerNameHeader'
+      - $ref: '#/components/parameters/OcpApimSubscriptionKeyHeader'
+      - $ref: '#/components/parameters/ListTypeQuery'
+      - $ref: '#/components/parameters/ActiveIndicatorQuery'
+      - $ref: '#/components/parameters/LimitQuery'
+      - $ref: '#/components/parameters/OffsetQuery'
+      responses:
+        '200':
+          $ref: '#/components/responses/200ListLegalBasisResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequestResponse'
+        '401':
+          $ref: '#/components/responses/401UnauthorizedResponse'
+        '404':
+          $ref: '#/components/responses/404NotFoundResponse'
+        '429':
+          $ref: '#/components/responses/429TooManyRequestsResponse'
+        '500':
+          $ref: '#/components/responses/500InternalServerErrorResponse'
+        '504':
+          $ref: '#/components/responses/504GatewayTimeoutResponse'
+  /information-profiles/report-types/retrieve:
+    get:
+      tags:
+      - BQ - Report Type
+      operationId: listReportTypes
+      summary: Obtener los tipos de reporte.
+      description: API-10. Lista los tipos de reporte disponibles.
+      x-meta:
+        estado: propuesta
+        motivo: Plan de construcción 10/12, MVP 2. Confirmar si pertenece al MVP 2 o al MVP 3.
+      parameters:
+      - $ref: '#/components/parameters/AuthorizationHeader'
+      - $ref: '#/components/parameters/RequestIdHeader'
+      - $ref: '#/components/parameters/RequestDateHeader'
+      - $ref: '#/components/parameters/AppCodeHeader'
+      - $ref: '#/components/parameters/CallerNameHeader'
+      - $ref: '#/components/parameters/OcpApimSubscriptionKeyHeader'
+      responses:
+        '200':
+          $ref: '#/components/responses/200ListReportTypesResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequestResponse'
+        '401':
+          $ref: '#/components/responses/401UnauthorizedResponse'
+        '404':
+          $ref: '#/components/responses/404NotFoundResponse'
+        '429':
+          $ref: '#/components/responses/429TooManyRequestsResponse'
+        '500':
+          $ref: '#/components/responses/500InternalServerErrorResponse'
+        '504':
+          $ref: '#/components/responses/504GatewayTimeoutResponse'
+  /information-profiles/non-working-days/register:
+    post:
+      tags:
+      - BQ - Non Working Day
+      operationId: registerNonWorkingDay
+      summary: Registrar o actualizar un día no hábil.
+      description: Registra un día no hábil del calendario de plazos. Si la fecha ya existe, actualiza su descripción o su estado sin cambiar el día.
+      parameters:
+      - $ref: '#/components/parameters/AuthorizationHeader'
+      - $ref: '#/components/parameters/RequestIdHeader'
+      - $ref: '#/components/parameters/RequestDateHeader'
+      - $ref: '#/components/parameters/AppCodeHeader'
+      - $ref: '#/components/parameters/CallerNameHeader'
+      - $ref: '#/components/parameters/OcpApimSubscriptionKeyHeader'
+      requestBody:
+        $ref: '#/components/requestBodies/RegisterNonWorkingDayRequest'
+      responses:
+        '201':
+          $ref: '#/components/responses/201RegisterNonWorkingDayResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequestResponse'
+        '401':
+          $ref: '#/components/responses/401UnauthorizedResponse'
+        '429':
+          $ref: '#/components/responses/429TooManyRequestsResponse'
+        '500':
+          $ref: '#/components/responses/500InternalServerErrorResponse'
+        '504':
+          $ref: '#/components/responses/504GatewayTimeoutResponse'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Token de autorización.
+  parameters:
+    InformationProfileIdPath:
+      name: informationProfileId
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/CatalogItemId'
+    CatalogTypeQuery:
+      name: catalogType
+      in: query
+      required: true
+      schema:
+        $ref: '#/components/schemas/CatalogTypeCode'
+    AuthorizationHeader:
+      name: Authorization
+      in: header
+      required: false
+      description: Token de autorización.
+      schema:
+        $ref: '#/components/schemas/Authorization'
+    RequestIdHeader:
+      name: Request-ID
+      in: header
+      required: true
+      description: Identificador único de la petición.
+      schema:
+        $ref: '#/components/schemas/RequestId'
+    RequestDateHeader:
+      name: request-date
+      in: header
+      required: true
+      description: Fecha y hora de la petición.
+      schema:
+        $ref: '#/components/schemas/RequestDate'
+    AppCodeHeader:
+      name: app-code
+      in: header
+      required: true
+      description: Código de la aplicación que invoca el servicio.
+      schema:
+        $ref: '#/components/schemas/AppCode'
+    CallerNameHeader:
+      name: caller-name
+      in: header
+      required: true
+      description: Nombre de la API que invoca el servicio.
+      schema:
+        $ref: '#/components/schemas/CallerName'
+    OcpApimSubscriptionKeyHeader:
+      name: Ocp-Apim-Subscription-Key
+      in: header
+      required: true
+      description: Clave de suscripción de la API.
+      schema:
+        $ref: '#/components/schemas/SubscriptionKey'
+    LimitQuery:
+      name: limit
+      in: query
+      required: false
+      schema:
+        $ref: '#/components/schemas/Limit'
+    OffsetQuery:
+      name: offset
+      in: query
+      required: false
+      schema:
+        $ref: '#/components/schemas/Offset'
+    ActiveIndicatorQuery:
+      name: activeIndicator
+      in: query
+      required: false
+      schema:
+        $ref: '#/components/schemas/ActiveIndicator'
+    ListTypeQuery:
+      name: listType
+      in: query
+      required: false
+      schema:
+        $ref: '#/components/schemas/LegalBasisListType'
+  requestBodies:
+    RegisterNonWorkingDayRequest:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/RegisterNonWorkingDayInput'
+          example:
+            date: '2026-12-25'
+            description: Navidad
+    RegisterCatalogItemRequest:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/RegisterCatalogItemInput'
+          example:
+            catalogType: RECEPTION_CHANNEL
+            code: CANAL_CORREO
+            value: Correo electrónico
+            sortOrder: 10
+    UpdateCatalogItemRequest:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/UpdateCatalogItemInput'
+          example:
+            value: Correo institucional
+            sortOrder: 20
+            activeIndicator: true
+    ExecuteLegalBasisByBaseTypeRequest:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/LegalBasisLoadInput'
+          example:
+            documentDirectoryId: 5c8d2e7f-1a3b-4c5d-8e9f-0a1b2c3d4e5f
+            loadMode: REPLACE
+    ExecuteLegalBasisLoadRequest:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ExecuteLoadRequest'
+  responses:
+    201RegisterNonWorkingDayResponse:
+      description: Día no hábil registrado o actualizado.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/NonWorkingDayView'
+    201RegisterCatalogItemResponse:
+      description: Elemento de catálogo registrado.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/CatalogItemView'
+    200CatalogItemResponse:
+      description: Elemento de catálogo.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/CatalogItemView'
+    200ListCatalogItemsResponse:
+      description: Página de elementos del catálogo.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/CatalogItemPage'
+    400BadRequestResponse:
+      description: Datos inválidos. Descripción con los campos afectados.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiException'
+          examples:
+            400BadRequestExample:
+              $ref: '#/components/examples/400BadRequestExample'
+    401UnauthorizedResponse:
+      description: Token ausente o inválido.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiException'
+          examples:
+            401UnauthorizedExample:
+              $ref: '#/components/examples/401UnauthorizedExample'
+    404NotFoundResponse:
+      description: No existe el recurso.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiException'
+          examples:
+            404NotFoundExample:
+              $ref: '#/components/examples/404NotFoundExample'
+    429TooManyRequestsResponse:
+      description: Se superó el límite de peticiones permitido. Reintentar más tarde.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiException'
+          examples:
+            429TooManyRequestsExample:
+              $ref: '#/components/examples/429TooManyRequestsExample'
+    500InternalServerErrorResponse:
+      description: Error interno del servicio.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiException'
+          examples:
+            500InternalServerErrorExample:
+              $ref: '#/components/examples/500InternalServerErrorExample'
+    504GatewayTimeoutResponse:
+      description: El servicio no respondió dentro del tiempo límite.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiException'
+          examples:
+            504GatewayTimeoutExample:
+              $ref: '#/components/examples/504GatewayTimeoutExample'
+    409ConflictResponse:
+      description: El estado actual no permite la operación.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiException'
+          examples:
+            409ConflictExample:
+              $ref: '#/components/examples/409ConflictExample'
+    200ListLegalBasisResponse:
+      description: Página de personas.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/LegalBasisPage'
+    202ExecuteLegalBasisByBaseTypeResponse:
+      description: Carga aceptada.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ExecuteLoadResponse'
+    202ExecuteLegalBasisLoadResponse:
+      description: Carga aceptada.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ExecuteLoadResponse'
+    200ListReportTypesResponse:
+      description: Tipos de reporte disponibles.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ReportTypeList'
+  examples:
+    400BadRequestExample:
+      summary: OJ0400
+      description: Datos de la petición inválidos.
+      value:
+        code: OJ0400
+        errorType: BAD_REQUEST
+        description: Datos de la petición inválidos.
+    401UnauthorizedExample:
+      summary: OJ0401
+      description: Token ausente o inválido.
+      value:
+        code: OJ0401
+        errorType: UNAUTHORIZED
+        description: Token ausente o inválido.
+    404NotFoundExample:
+      summary: OJ0404
+      description: No existe el recurso solicitado.
+      value:
+        code: OJ0404
+        errorType: NOT_FOUND
+        description: No existe el recurso solicitado.
+    429TooManyRequestsExample:
+      summary: OJ0429
+      description: Se superó el límite de peticiones permitido.
+      value:
+        code: OJ0429
+        errorType: TOO_MANY_REQUESTS
+        description: Se superó el límite de peticiones permitido.
+    500InternalServerErrorExample:
+      summary: OJ0500
+      description: Error interno del servicio.
+      value:
+        code: OJ0500
+        errorType: INTERNAL_SERVER_ERROR
+        description: Error interno del servicio.
+    504GatewayTimeoutExample:
+      summary: OJ0504
+      description: El servicio no respondió dentro del tiempo límite.
+      value:
+        code: OJ0504
+        errorType: GATEWAY_TIMEOUT
+        description: El servicio no respondió dentro del tiempo límite.
+    409ConflictExample:
+      summary: OJ0409
+      description: El estado actual no permite la operación.
+      value:
+        code: OJ0409
+        errorType: CONFLICT
+        description: El estado actual no permite la operación.
+  schemas:
+    CatalogItemId:
+      type: integer
+      format: int64
+      minimum: 1
+      example: 1001
+    CatalogTypeCode:
+      type: string
+      minLength: 1
+      maxLength: 40
+      pattern: ^[A-Z0-9_]+$
+      example: RECEPTION_CHANNEL
+      description: Código del tipo de catálogo (oj.catalog_type.code).
+    CatalogItemCode:
+      type: string
+      minLength: 1
+      maxLength: 60
+      pattern: ^[A-Z0-9_-]+$
+      example: CANAL_CORREO
+      description: Clave estable del elemento; no cambia después de creado.
+    CatalogItemValue:
+      type: string
+      minLength: 1
+      maxLength: 250
+      pattern: ^(?!\s+$)[\s\S]*$
+      example: Correo electrónico
+      description: Texto que ve el usuario.
+    CatalogSortOrder:
+      type: integer
+      format: int32
+      minimum: 0
+      maximum: 9999
+      example: 10
+    LegalBasisLoadInput:
+      type: object
+      additionalProperties: false
+      required:
+      - documentDirectoryId
+      - loadMode
+      properties:
+        documentDirectoryId:
+          type: string
+          format: uuid
+          example: 5c8d2e7f-1a3b-4c5d-8e9f-0a1b2c3d4e5f
+          description: Archivo cargado en Document Directory.
+        loadMode:
+          $ref: '#/components/schemas/LoadMode'
+    RegisterNonWorkingDayInput:
+      type: object
+      additionalProperties: false
+      required:
+      - date
+      properties:
+        date:
+          type: string
+          format: date
+          example: '2026-12-25'
+          description: Fecha del día no hábil.
+        description:
+          type: string
+          minLength: 1
+          maxLength: 120
+          description: Descripción del día. Obligatoria para un día nuevo.
+        activeIndicator:
+          $ref: '#/components/schemas/ActiveIndicator'
+    NonWorkingDayView:
+      type: object
+      required:
+      - date
+      - dayType
+      - description
+      - activeIndicator
+      properties:
+        date:
+          type: string
+          format: date
+        dayType:
+          type: string
+          example: FERIADO
+        description:
+          type: string
+        activeIndicator:
+          type: boolean
+    RegisterCatalogItemInput:
+      type: object
+      additionalProperties: false
+      description: Con catalogType igual a feriado registra o actualiza un día no hábil del calendario de plazos (la fecha va en date, la descripción en value y el código del día es la fecha). En los demás tipos de catálogo, code y value son obligatorios.
+      required:
+      - catalogType
+      properties:
+        catalogType:
+          $ref: '#/components/schemas/CatalogTypeCode'
+        code:
+          $ref: '#/components/schemas/CatalogItemCode'
+        value:
+          $ref: '#/components/schemas/CatalogItemValue'
+        sortOrder:
+          $ref: '#/components/schemas/CatalogSortOrder'
+        date:
+          type: string
+          format: date
+          example: '2026-12-25'
+          description: Fecha del día no hábil. Obligatoria cuando catalogType es feriado.
+        activeIndicator:
+          $ref: '#/components/schemas/ActiveIndicator'
+    UpdateCatalogItemInput:
+      type: object
+      additionalProperties: false
+      properties:
+        value:
+          $ref: '#/components/schemas/CatalogItemValue'
+        sortOrder:
+          $ref: '#/components/schemas/CatalogSortOrder'
+        activeIndicator:
+          $ref: '#/components/schemas/ActiveIndicator'
+    CatalogItemView:
+      type: object
+      required:
+      - catalogItemId
+      - catalogType
+      - code
+      - value
+      - sortOrder
+      - activeIndicator
+      properties:
+        catalogItemId:
+          $ref: '#/components/schemas/CatalogItemId'
+        catalogType:
+          $ref: '#/components/schemas/CatalogTypeCode'
+        code:
+          $ref: '#/components/schemas/CatalogItemCode'
+        value:
+          $ref: '#/components/schemas/CatalogItemValue'
+        sortOrder:
+          $ref: '#/components/schemas/CatalogSortOrder'
+        activeIndicator:
+          $ref: '#/components/schemas/ActiveIndicator'
+    CatalogItemPage:
+      type: object
+      required:
+      - pagination
+      - data
+      properties:
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+        data:
+          type: array
+          minItems: 0
+          maxItems: 50
+          items:
+            $ref: '#/components/schemas/CatalogItemView'
+    ApiException:
+      type: object
+      required:
+      - code
+      - description
+      properties:
+        code:
+          $ref: '#/components/schemas/ErrorCode'
+        errorType:
+          $ref: '#/components/schemas/ErrorType'
+        description:
+          $ref: '#/components/schemas/ErrorDescription'
+        exceptionDetails:
+          type: array
+          minItems: 0
+          maxItems: 100
+          items:
+            $ref: '#/components/schemas/ExceptionDetail'
+    NonWorkingDate:
+      type: string
+      format: date
+      description: Fecha del día no hábil.
+      example: '2026-12-25'
+    ActiveIndicator:
+      type: boolean
+      description: false = dar de baja el día (borrado lógico, no se elimina el registro).
+      example: true
+    CreatedAt:
+      type: string
+      format: date-time
+      description: Fecha y hora del registro.
+      example: '2026-12-01T10:00:00Z'
+    CreatedBy:
+      type: string
+      description: Identificador del usuario que registró el día.
+      example: usuario.registro
+    TotalItems:
+      type: integer
+      minimum: 0
+      maximum: 99999999999999
+      example: 1
+    Pagination:
+      type: object
+      required:
+      - limit
+      - offset
+      - totalItems
+      properties:
+        limit:
+          $ref: '#/components/schemas/Limit'
+        offset:
+          $ref: '#/components/schemas/Offset'
+        totalItems:
+          $ref: '#/components/schemas/TotalItems'
+    ExceptionDetail:
+      type: object
+      required:
+      - code
+      - description
+      properties:
+        code:
+          $ref: '#/components/schemas/ExceptionDetailCode'
+        description:
+          $ref: '#/components/schemas/ExceptionDetailDescription'
+        path:
+          $ref: '#/components/schemas/ExceptionDetailPath'
+        url:
+          $ref: '#/components/schemas/ExceptionDetailUrl'
+    ErrorCode:
+      type: string
+      minLength: 6
+      maxLength: 6
+      pattern: ^OJ[0-9]{4}$
+      example: OJ0400
+    ErrorType:
+      type: string
+      minLength: 1
+      maxLength: 100
+      pattern: ^[A-Z_]+$
+      example: BAD_REQUEST
+    ErrorDescription:
+      type: string
+      minLength: 1
+      maxLength: 500
+      pattern: ^(?!\s+$)[\s\S]*$
+      example: Datos de la petición inválidos.
+    ExceptionDetailCode:
+      type: string
+      minLength: 1
+      maxLength: 100
+      pattern: ^[A-Z_]+$
+      example: CAMPO_REQUERIDO
+    ExceptionDetailDescription:
+      type: string
+      minLength: 1
+      maxLength: 500
+      pattern: ^(?!\s+$)[\s\S]*$
+      example: El campo documentNumber es obligatorio.
+    ExceptionDetailPath:
+      type: string
+      minLength: 1
+      maxLength: 200
+      pattern: ^(?!\s+$)[\s\S]*$
+      example: documentNumber
+    ExceptionDetailUrl:
+      type: string
+      minLength: 1
+      maxLength: 2000
+      pattern: ^(?!\s+$)[\s\S]*$
+      example: /errores/OJ0400
+    Authorization:
+      type: string
+      minLength: 1
+      maxLength: 2000
+      pattern: ^(?!\s+$)[\s\S]+$
+      example: Bearer {token}
+    RequestId:
+      type: string
+      format: uuid
+      example: 3f2504e0-4f89-41d3-9a0c-0305e82c3301
+    RequestDate:
+      type: string
+      format: date-time
+      example: '2026-12-01T08:30:00Z'
+    AppCode:
+      type: string
+      minLength: 1
+      maxLength: 50
+      pattern: ^(?!\s+$)[\s\S]+$
+      example: APP-OJ
+    CallerName:
+      type: string
+      minLength: 1
+      maxLength: 100
+      pattern: ^(?!\s+$)[\s\S]+$
+      example: api-oficios-judiciales
+    SubscriptionKey:
+      type: string
+      minLength: 1
+      maxLength: 100
+      pattern: ^(?!\s+$)[\s\S]+$
+      example: clave-de-suscripcion
+    Limit:
+      type: integer
+      minimum: 1
+      maximum: 50
+      default: 20
+      example: 20
+    Offset:
+      type: integer
+      minimum: 0
+      maximum: 10000
+      default: 0
+      example: 0
+    DocumentDirectoryId:
+      type: string
+      format: uuid
+      description: Archivo cargado en Document Directory.
+      example: 5c8d2e7f-1a3b-4c5d-8e9f-0a1b2c3d4e5f
+    LegalBasisView:
+      type: object
+      properties:
+        legalBasisId:
+          $ref: '#/components/schemas/LegalBasisId'
+        listType:
+          $ref: '#/components/schemas/LegalBasisListType'
+        documentTypeCode:
+          $ref: '#/components/schemas/SuspectDocumentTypeCode'
+        documentNumberMasked:
+          $ref: '#/components/schemas/DocumentNumberMasked'
+        fullName:
+          $ref: '#/components/schemas/FullName'
+        reason:
+          $ref: '#/components/schemas/Reason'
+        activeIndicator:
+          $ref: '#/components/schemas/ActiveIndicator'
+        loadedAt:
+          $ref: '#/components/schemas/LoadedAt'
+        batchId:
+          $ref: '#/components/schemas/BatchId'
+    LegalBasisPage:
+      type: object
+      required:
+      - pagination
+      - data
+      properties:
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+        data:
+          type: array
+          minItems: 0
+          maxItems: 100
+          items:
+            $ref: '#/components/schemas/LegalBasisView'
+    DocumentNumberMasked:
+      type: string
+      minLength: 1
+      maxLength: 20
+      pattern: ^[*0-9]+$
+      example: '****1234'
+    LoadBatchStatus:
+      type: string
+      enum:
+      - EN_PROCESO
+      - COMPLETADO
+      - CON_ERRORES
+      - FALLIDO
+      example: EN_PROCESO
+    Reason:
+      type: string
+      minLength: 0
+      maxLength: 500
+      pattern: ^(?!\s+$)[\s\S]*$
+      example: Carga inicial de la lista.
+    LoadedAt:
+      type: string
+      format: date-time
+      example: '2026-12-04T11:45:00Z'
+    LegalBasisListType:
+      type: string
+      enum:
+      - PEP_MEDIATICOS
+      - SENSIBLES
+      example: PEP_MEDIATICOS
+    LoadMode:
+      type: string
+      enum:
+      - REPLACE
+      - APPEND
+      example: REPLACE
+    LegalBasisId:
+      type: integer
+      format: int64
+      minimum: 1
+      maximum: 99999999999999
+      example: 8001
+    ExecuteLoadResponse:
+      type: object
+      properties:
+        batchId:
+          $ref: '#/components/schemas/BatchId'
+        status:
+          $ref: '#/components/schemas/LoadBatchStatus'
+    FullName:
+      type: string
+      minLength: 0
+      maxLength: 300
+      pattern: ^(?!\s+$)[\s\S]*$
+      example: MARIA ELENA GARCIA LOPEZ
+    ExecuteLoadRequest:
+      type: object
+      required:
+      - listType
+      - documentDirectoryId
+      - loadMode
+      properties:
+        listType:
+          $ref: '#/components/schemas/LegalBasisListType'
+        documentDirectoryId:
+          $ref: '#/components/schemas/DocumentDirectoryId'
+        loadMode:
+          $ref: '#/components/schemas/LoadMode'
+    SuspectDocumentTypeCode:
+      type: string
+      minLength: 1
+      maxLength: 50
+      pattern: ^[A-Z_]+$
+      example: DNI
+    BatchId:
+      type: string
+      format: uuid
+      example: 7e0f4a9b-3c5d-4e7f-8a1b-2c3d4e5f6a7b
+    ReportType:
+      type: object
+      properties:
+        reportTypeId:
+          $ref: '#/components/schemas/ReportTypeId'
+        name:
+          $ref: '#/components/schemas/ReportName'
+    ReportTypeList:
+      type: object
+      properties:
+        data:
+          type: array
+          minItems: 0
+          maxItems: 100
+          items:
+            $ref: '#/components/schemas/ReportType'
+    ReportName:
+      type: string
+      example: Cartas de respuesta por periodo
+      description: Nombre del tipo de reporte.
+    ReportTypeId:
+      type: string
+      minLength: 1
+      maxLength: 30
+      pattern: ^[A-Z0-9_-]+$
+      example: RPT_CARTAS
+      description: Código del tipo de reporte.
