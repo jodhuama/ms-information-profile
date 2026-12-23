@@ -17,13 +17,13 @@ public abstract class AuditLog {
     @Column(name = "created_at", nullable = false)
     public LocalDateTime createdAt;
 
-    @Column(name = "created_by", nullable = false)
+    @Column(name = "created_by", nullable = false, length = 20)
     public String createdBy;
 
     @Column(name = "updated_at", nullable = false)
     public LocalDateTime updatedAt;
 
-    @Column(name = "updated_by", nullable = false)
+    @Column(name = "updated_by", nullable = false, length = 20)
     public String updatedBy;
 
     @Column(name = "active_indicator", nullable = false)

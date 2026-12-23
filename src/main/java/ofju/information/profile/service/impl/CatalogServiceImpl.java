@@ -13,6 +13,7 @@ import ofju.information.profile.entity.CatalogItem;
 import ofju.information.profile.entity.CatalogType;
 import ofju.information.profile.exception.ApiException;
 import ofju.information.profile.repository.CatalogRepository;
+import ofju.information.profile.repository.CatalogTypeRepository;
 import ofju.information.profile.service.CalendarService;
 import ofju.information.profile.service.CatalogService;
 import ofju.information.profile.util.Texts;
@@ -38,6 +39,8 @@ public class CatalogServiceImpl implements CatalogService {
     @Inject
     CatalogRepository catalogs;
     @Inject
+    CatalogTypeRepository types;
+    @Inject
     CalendarService calendar;
 
     @Override
@@ -53,7 +56,7 @@ public class CatalogServiceImpl implements CatalogService {
             throw ApiException.badRequest(MSG_CATALOG_REQUIRED, List.of(new ExceptionDetail(
                     "CAMPO_REQUERIDO", MSG_CATALOG_REQUIRED, null, null)));
         }
-        CatalogType type = catalogs.typeByCode(typeCode)
+        CatalogType type = types.findByCode(typeCode)
                 .orElseThrow(() -> ApiException.notFound(MSG_TYPE_NOT_FOUND));
         if (catalogs.codeExists(type.id, code)) {
             throw ApiException.conflict(MSG_CODE_DUPLICATE, List.of(new ExceptionDetail(
@@ -68,7 +71,7 @@ public class CatalogServiceImpl implements CatalogService {
         item.code = code;
         item.value = value;
         item.sortOrder = input.sortOrder() == null ? 0 : input.sortOrder();
-        catalogs.save(item);
+        catalogs.persist(item);
         return toCatalogView(item, type.code);
     }
 
@@ -94,14 +97,14 @@ public class CatalogServiceImpl implements CatalogService {
         if (input.activeIndicator() != null) {
             item.activeIndicator = input.activeIndicator();
         }
-        return toCatalogView(item, catalogs.typeById(item.catalogTypeId).code);
+        return toCatalogView(item, types.findById(item.catalogTypeId).code);
     }
 
     @Override
     @Transactional
     public CatalogItemView getCatalogItem(Long catalogItemId) {
         CatalogItem item = findCatalogItem(catalogItemId);
-        return toCatalogView(item, catalogs.typeById(item.catalogTypeId).code);
+        return toCatalogView(item, types.findById(item.catalogTypeId).code);
     }
 
     @Override
@@ -127,7 +130,7 @@ public class CatalogServiceImpl implements CatalogService {
     }
 
     private CatalogItem findCatalogItem(Long catalogItemId) {
-        CatalogItem item = catalogs.findItem(catalogItemId);
+        CatalogItem item = catalogs.findById(catalogItemId);
         if (item == null) {
             throw ApiException.notFound(MSG_ITEM_NOT_FOUND);
         }

@@ -10,6 +10,7 @@ import ofju.information.profile.dto.InformationProfileDtos.LegalBasisLoadInput;
 import ofju.information.profile.exception.ApiException;
 import ofju.information.profile.security.CurrentUser;
 import ofju.information.profile.service.LegalBasisService;
+import ofju.information.profile.validation.ProfileRules;
 
 import java.time.OffsetDateTime;
 import java.util.UUID;
@@ -22,7 +23,10 @@ public class LegalBasisLoadController implements BqLegalBasisLoadApi {
     CurrentUser currentUser;
 
     @Override
-    public Response executeLegalBasisLoadByBaseType(UUID requestID, OffsetDateTime requestDate, String appCode, String callerName, String ocpApimSubscriptionKey, String baseType, @Valid LegalBasisLoadInput body, String authorization) {
+    public Response executeLegalBasisLoadByBaseType(UUID requestID, OffsetDateTime requestDate, String appCode, String callerName, String ocpApimSubscriptionKey, String baseType, LegalBasisLoadInput body, String authorization) {
+        if (body == null) {
+            throw ApiException.badRequest(ProfileRules.MSG_BODY);
+        }
         ExecuteLoadRequest request = new ExecuteLoadRequest(parseBaseType(baseType), body.documentDirectoryId(), body.loadMode());
         return Response.status(202).entity(service.executeLegalBasisLoad(request, currentUser.id())).build();
     }

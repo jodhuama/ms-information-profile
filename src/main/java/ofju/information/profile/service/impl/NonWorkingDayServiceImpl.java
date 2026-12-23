@@ -37,7 +37,7 @@ public class NonWorkingDayServiceImpl implements NonWorkingDayService {
         if (description != null && description.length() > DESCRIPTION_MAX) {
             throw ApiException.badRequest(MSG_DESCRIPTION, List.of(new ExceptionDetail("DESCRIPCION_INVALIDA", MSG_DESCRIPTION, "description", null)));
         }
-        NonWorkingDay day = days.findByDate(input.date());
+        NonWorkingDay day = days.findById(input.date());
         if (day == null) {
             if (description == null) {
                 throw ApiException.badRequest(MSG_DESCRIPTION_REQUIRED_NEW_DAY, List.of(new ExceptionDetail(
@@ -48,7 +48,7 @@ public class NonWorkingDayServiceImpl implements NonWorkingDayService {
             day.dayType = DAY_TYPE_FERIADO;
             day.description = description;
             day.activeIndicator = input.activeIndicator() == null || input.activeIndicator();
-            days.save(day);
+            days.persist(day);
         } else {
             if (description != null) {
                 day.description = description;

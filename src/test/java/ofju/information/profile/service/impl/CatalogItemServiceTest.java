@@ -8,6 +8,7 @@ import ofju.information.profile.entity.CatalogItem;
 import ofju.information.profile.entity.CatalogType;
 import ofju.information.profile.exception.ApiException;
 import ofju.information.profile.repository.CatalogRepository;
+import ofju.information.profile.repository.CatalogTypeRepository;
 import ofju.information.profile.service.CalendarService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -28,6 +29,7 @@ import static org.mockito.Mockito.when;
 class CatalogItemServiceTest {
 
     private CatalogRepository catalogs;
+    private CatalogTypeRepository types;
     private CatalogServiceImpl service;
     private CalendarService calendar;
 
@@ -36,6 +38,8 @@ class CatalogItemServiceTest {
         catalogs = mock(CatalogRepository.class);
         service = new CatalogServiceImpl();
         service.catalogs = catalogs;
+        types = mock(CatalogTypeRepository.class);
+        service.types = types;
         calendar = mock(CalendarService.class);
         service.calendar = calendar;
     }
@@ -60,18 +64,18 @@ class CatalogItemServiceTest {
 
     @Test
     void registerRejectsUnknownCatalogType() {
-        when(catalogs.typeByCode("NO_EXISTE")).thenReturn(Optional.empty());
+        when(types.findByCode("NO_EXISTE")).thenReturn(Optional.empty());
 
         ApiException e = assertThrows(ApiException.class, () ->
                 service.registerCatalogItem(new RegisterCatalogItemInput("NO_EXISTE", "X", "Texto", null, null, null)));
 
         assertEquals(404, e.status());
-        verify(catalogs, never()).save(any());
+        verify(catalogs, never()).persist(any(CatalogItem.class));
     }
 
     @Test
     void registerRejectsDuplicateCode() {
-        when(catalogs.typeByCode("RECEPTION_CHANNEL")).thenReturn(Optional.of(type()));
+        when(types.findByCode("RECEPTION_CHANNEL")).thenReturn(Optional.of(type()));
         when(catalogs.codeExists(7, "CANAL_CORREO")).thenReturn(true);
 
         ApiException e = assertThrows(ApiException.class, () ->
@@ -79,19 +83,19 @@ class CatalogItemServiceTest {
 
         assertEquals(409, e.status());
         assertEquals("CODIGO_DUPLICADO", e.exceptionDetails().get(0).code());
-        verify(catalogs, never()).save(any());
+        verify(catalogs, never()).persist(any(CatalogItem.class));
     }
 
     @Test
     void registerPersistsActiveItemAndReturnsIt() {
-        when(catalogs.typeByCode("RECEPTION_CHANNEL")).thenReturn(Optional.of(type()));
+        when(types.findByCode("RECEPTION_CHANNEL")).thenReturn(Optional.of(type()));
         when(catalogs.codeExists(7, "CANAL_WEB")).thenReturn(false);
         when(catalogs.valueExists(7, "Portal web")).thenReturn(false);
 
         CatalogItemView view = service.registerCatalogItem(
                 new RegisterCatalogItemInput("RECEPTION_CHANNEL", "CANAL_WEB", " Portal web ", null, null, null));
 
-        verify(catalogs).save(any(CatalogItem.class));
+        verify(catalogs).persist(any(CatalogItem.class));
         assertEquals("CANAL_WEB", view.code());
         assertEquals("Portal web", view.value());
         assertEquals(0, view.sortOrder());
@@ -101,8 +105,8 @@ class CatalogItemServiceTest {
     @Test
     void updateChangesValueAndStatusButNotCode() {
         CatalogItem existing = item();
-        when(catalogs.findItem(1001L)).thenReturn(existing);
-        when(catalogs.typeById(7)).thenReturn(type());
+        when(catalogs.findById(1001L)).thenReturn(existing);
+        when(types.findById(7)).thenReturn(type());
         when(catalogs.valueExists(7, "Correo institucional")).thenReturn(false);
 
         CatalogItemView view = service.updateCatalogItem(1001L,
@@ -116,7 +120,7 @@ class CatalogItemServiceTest {
 
     @Test
     void updateReturnsNotFoundForUnknownId() {
-        when(catalogs.findItem(99L)).thenReturn(null);
+        when(catalogs.findById(99L)).thenReturn(null);
 
         ApiException e = assertThrows(ApiException.class, () ->
                 service.updateCatalogItem(99L, new UpdateCatalogItemInput("Texto", null, null)));
@@ -155,6 +159,6 @@ class CatalogItemServiceTest {
         CatalogItemView view = service.registerCatalogItem(input);
 
         assertEquals("2026-12-25", view.code());
-        verify(catalogs, never()).save(any());
+        verify(catalogs, never()).persist(any(CatalogItem.class));
     }
 }

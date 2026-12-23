@@ -46,24 +46,24 @@ class CalendarServiceImplTest {
 
     @Test
     void newDayRequiresDescription() {
-        when(days.findByDate(DATE)).thenReturn(null);
+        when(days.findById(DATE)).thenReturn(null);
 
         ApiException e = assertThrows(ApiException.class, () ->
                 service.registerNonWorkingDay(new RegisterCatalogItemInput("feriado", null, "   ", null, DATE, null)));
 
         assertEquals(400, e.status());
         assertEquals("DESCRIPCION_REQUERIDA", e.exceptionDetails().get(0).code());
-        verify(days, never()).save(any());
+        verify(days, never()).persist(any(NonWorkingDay.class));
     }
 
     @Test
     void newDayIsSavedAsFeriadoAndAnsweredByDate() {
-        when(days.findByDate(DATE)).thenReturn(null);
+        when(days.findById(DATE)).thenReturn(null);
 
         CatalogItemView view = service.registerNonWorkingDay(
                 new RegisterCatalogItemInput("feriado", null, " Navidad ", null, DATE, null));
 
-        verify(days).save(any(NonWorkingDay.class));
+        verify(days).persist(any(NonWorkingDay.class));
         assertEquals("2026-12-25", view.code());
         assertEquals("Navidad", view.value());
         assertTrue(view.activeIndicator());
@@ -71,14 +71,14 @@ class CalendarServiceImplTest {
 
     @Test
     void existingDayIsDeactivatedKeepingDescription() {
-        when(days.findByDate(DATE)).thenReturn(existing(true));
+        when(days.findById(DATE)).thenReturn(existing(true));
 
         CatalogItemView view = service.registerNonWorkingDay(
                 new RegisterCatalogItemInput("feriado", null, null, null, DATE, false));
 
         assertFalse(view.activeIndicator());
         assertEquals("Navidad", view.value());
-        verify(days, never()).save(any());
+        verify(days, never()).persist(any(NonWorkingDay.class));
     }
 
     @Test

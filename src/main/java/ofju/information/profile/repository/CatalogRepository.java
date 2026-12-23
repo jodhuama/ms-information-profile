@@ -1,85 +1,46 @@
 package ofju.information.profile.repository;
 
+import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
+import io.quarkus.panache.common.Parameters;
+import io.quarkus.panache.common.Sort;
 import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Inject;
-import jakarta.persistence.EntityManager;
 import ofju.information.profile.entity.CatalogItem;
-import ofju.information.profile.entity.CatalogType;
 
 import java.util.List;
-import java.util.Optional;
 
 @ApplicationScoped
-public class CatalogRepository {
+public class CatalogRepository implements PanacheRepositoryBase<CatalogItem, Long> {
 
-    @Inject
-    EntityManager em;
+    private static final String OF_TYPE = "catalogTypeId in (select ct.id from CatalogType ct where ct.code = :code)";
 
     public List<CatalogItem> activeItems(String catalogTypeCode) {
-        return em.createQuery(
-                        "select ci from CatalogItem ci, CatalogType ct where ci.catalogTypeId = ct.id"
-                                + " and ct.code = :code and ci.activeIndicator = true order by ci.sortOrder",
-                        CatalogItem.class)
-                .setParameter("code", catalogTypeCode)
-                .getResultList();
-    }
-
-    public Optional<CatalogType> typeByCode(String code) {
-        return em.createQuery("select ct from CatalogType ct where ct.code = :code", CatalogType.class)
-                .setParameter("code", code)
-                .getResultStream()
-                .findFirst();
-    }
-
-    public CatalogType typeById(Integer id) {
-        return em.find(CatalogType.class, id);
-    }
-
-    public CatalogItem findItem(Long id) {
-        return em.find(CatalogItem.class, id);
+        return list(filter(true), Sort.by("sortOrder"), params(catalogTypeCode, true));
     }
 
     public boolean codeExists(Integer catalogTypeId, String code) {
-        return em.createQuery("select count(ci) from CatalogItem ci where ci.catalogTypeId = :type and ci.code = :code",
-                        Long.class)
-                .setParameter("type", catalogTypeId)
-                .setParameter("code", code)
-                .getSingleResult() > 0;
+        return count("catalogTypeId = ?1 and code = ?2", catalogTypeId, code) > 0;
     }
 
     public boolean valueExists(Integer catalogTypeId, String value) {
-        return em.createQuery("select count(ci) from CatalogItem ci where ci.catalogTypeId = :type"
-                                + " and lower(trim(ci.value)) = lower(:value)", Long.class)
-                .setParameter("type", catalogTypeId)
-                .setParameter("value", value.trim())
-                .getSingleResult() > 0;
+        return count("catalogTypeId = ?1 and lower(trim(value)) = lower(?2)", catalogTypeId, value.trim()) > 0;
     }
 
     public List<CatalogItem> page(String catalogTypeCode, Boolean active, int offset, int limit) {
-        var query = em.createQuery("select ci from CatalogItem ci, CatalogType ct where ci.catalogTypeId = ct.id"
-                        + " and ct.code = :code" + filter(active) + " order by ci.sortOrder, ci.id", CatalogItem.class)
-                .setParameter("code", catalogTypeCode);
-        if (active != null) {
-            query.setParameter("active", active);
-        }
-        return query.setFirstResult(offset).setMaxResults(limit).getResultList();
+        return find(filter(active), Sort.by("sortOrder", "id"), params(catalogTypeCode, active))
+                .range(offset, offset + limit - 1)
+                .list();
     }
 
     public long count(String catalogTypeCode, Boolean active) {
-        var query = em.createQuery("select count(ci) from CatalogItem ci, CatalogType ct where ci.catalogTypeId = ct.id"
-                        + " and ct.code = :code" + filter(active), Long.class)
-                .setParameter("code", catalogTypeCode);
-        if (active != null) {
-            query.setParameter("active", active);
-        }
-        return query.getSingleResult();
-    }
-
-    public void save(CatalogItem item) {
-        em.persist(item);
+        return count(filter(active), params(catalogTypeCode, active));
     }
 
     private static String filter(Boolean active) {
-        return active == null ? "" : " and ci.activeIndicator = :active";
+        return active == null ? OF_TYPE : OF_TYPE + " and activeIndicator = :active";
+    }
+
+    private static Parameters params(String catalogTypeCode, Boolean active) {
+        Parameters params = Parameters.with("code", catalogTypeCode);
+        return active == null ? params : params.and("active", active);
     }
 }

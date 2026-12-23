@@ -6,6 +6,8 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -31,6 +33,7 @@ public class LegalBasis extends AuditLog {
     @Column(name = "document_hash", nullable = false, length = 32)
     public byte[] documentHash;
 
+    @JdbcTypeCode(SqlTypes.CHAR)
     @Column(name = "document_last4", nullable = false, length = 4)
     public String documentLast4;
 

@@ -11,6 +11,7 @@ public final class ProfileRules {
     public static final int OFFSET_MIN = 0;
     public static final int OFFSET_MAX = 10000;
 
+    public static final String MSG_BODY = "Los datos de la solicitud son obligatorios.";
     public static final String MSG_DATE = "La fecha del día no hábil es obligatoria.";
     public static final String MSG_ACTIVE = "El indicador de activo es obligatorio.";
     public static final String MSG_DESCRIPTION = "La descripción debe tener entre 1 y " + DESCRIPTION_MAX + " caracteres.";
@@ -23,6 +24,9 @@ public final class ProfileRules {
     public static final String MSG_OFFSET = "El desplazamiento debe estar entre " + OFFSET_MIN + " y " + OFFSET_MAX + ".";
     public static final String MSG_RANGE = "El rango es inválido: la fecha inicial es posterior a la final.";
     public static final String MSG_LOAD_IN_PROGRESS = "Ya hay una carga en proceso para esta lista.";
+    public static final String MSG_FILE_NOT_FOUND = "El archivo no existe en Document Directory.";
+    public static final String MSG_FILE_NOT_BULK = "El archivo debe estar registrado como CARGA_MASIVA.";
+    public static final String MSG_FILE_NOT_READY = "El archivo no está activo o todavía no terminó de cifrarse.";
 
     public static final String MSG_PATH_ID = "El identificador tiene un formato inválido.";
 

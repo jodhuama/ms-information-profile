@@ -4,6 +4,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import org.hibernate.Length;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -37,7 +38,7 @@ public class LegalBasisBatch extends AuditLog {
     @Column(name = "rows_rejected")
     public Integer rowsRejected;
 
-    @Column(name = "rejected_detail")
+    @Column(name = "rejected_detail", length = Length.LONG32)
     public String rejectedDetail;
 
     @Column(name = "started_at", nullable = false)

@@ -36,11 +36,11 @@ class NonWorkingDayServiceImplTest {
 
     @Test
     void newDayIsSavedAsFeriado() {
-        when(days.findByDate(DATE)).thenReturn(null);
+        when(days.findById(DATE)).thenReturn(null);
 
         NonWorkingDayView view = service.register(new RegisterNonWorkingDayInput(DATE, " Navidad ", null));
 
-        verify(days).save(any(NonWorkingDay.class));
+        verify(days).persist(any(NonWorkingDay.class));
         assertEquals("FERIADO", view.dayType());
         assertEquals("Navidad", view.description());
         assertTrue(view.activeIndicator());
@@ -48,13 +48,13 @@ class NonWorkingDayServiceImplTest {
 
     @Test
     void newDayWithoutDescriptionIsRejected() {
-        when(days.findByDate(DATE)).thenReturn(null);
+        when(days.findById(DATE)).thenReturn(null);
 
         ApiException e = assertThrows(ApiException.class,
                 () -> service.register(new RegisterNonWorkingDayInput(DATE, "   ", null)));
 
         assertEquals(400, e.status());
-        verify(days, never()).save(any(NonWorkingDay.class));
+        verify(days, never()).persist(any(NonWorkingDay.class));
     }
 
     @Test
@@ -64,7 +64,7 @@ class NonWorkingDayServiceImplTest {
         existing.dayType = "FERIADO";
         existing.description = "Navidad";
         existing.activeIndicator = true;
-        when(days.findByDate(DATE)).thenReturn(existing);
+        when(days.findById(DATE)).thenReturn(existing);
 
         NonWorkingDayView view = service.register(new RegisterNonWorkingDayInput(DATE, null, false));
 
