@@ -213,6 +213,9 @@ paths:
           enum:
           - PEP_MEDIATICOS
           - SENSIBLES
+          - CAJA_SEGURIDAD
+          - FIDEICOMISO
+          - CUENTAS_REUTILIZADAS
       requestBody:
         $ref: '#/components/requestBodies/ExecuteLegalBasisByBaseTypeRequest'
       responses:

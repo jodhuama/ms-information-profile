@@ -15,6 +15,7 @@ public final class ProfileRules {
     public static final String MSG_DATE = "La fecha del día no hábil es obligatoria.";
     public static final String MSG_ACTIVE = "El indicador de activo es obligatorio.";
     public static final String MSG_DESCRIPTION = "La descripción debe tener entre 1 y " + DESCRIPTION_MAX + " caracteres.";
+    public static final String MSG_BASE_TYPE = "El tipo de base debe ser PEP_MEDIATICOS, SENSIBLES, CAJA_SEGURIDAD, FIDEICOMISO o CUENTAS_REUTILIZADAS.";
     public static final String MSG_LIST_TYPE = "La lista debe ser PEP_MEDIATICOS o SENSIBLES.";
     public static final String MSG_LOAD_MODE = "El modo de carga debe ser REPLACE o APPEND.";
     public static final String MSG_DOCUMENT = "El identificador del documento es obligatorio.";

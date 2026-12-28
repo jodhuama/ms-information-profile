@@ -60,6 +60,18 @@ class LegalBasisLoadControllerTest {
     }
 
     @Test
+    void productBasesUseTheirOwnLoad() {
+        when(service.executeProductBasisLoad(ofju.information.profile.constant.ProductBasisType.CAJA_SEGURIDAD, DOCUMENT,
+                LoadMode.APPEND, "1234567")).thenReturn(new ExecuteLoadResponse(UUID.randomUUID(), BatchStatus.EN_PROCESO));
+
+        Response response = controller.executeLegalBasisLoadByBaseType(null, OffsetDateTime.now(), null, null, null,
+                "CAJA_SEGURIDAD", new LegalBasisLoadInput(DOCUMENT, LoadMode.APPEND), null);
+
+        assertEquals(202, response.getStatus());
+        verify(service, org.mockito.Mockito.never()).executeLegalBasisLoad(any(), any());
+    }
+
+    @Test
     void rejectsUnknownBaseType() {
         ApiException e = assertThrows(ApiException.class, () -> LegalBasisLoadController.parseBaseType("OTRA"));
         assertEquals(400, e.status());

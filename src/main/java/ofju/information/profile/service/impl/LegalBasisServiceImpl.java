@@ -6,6 +6,8 @@ import jakarta.transaction.Transactional;
 import ofju.information.profile.client.BulkFileGateway;
 import ofju.information.profile.constant.BatchStatus;
 import ofju.information.profile.constant.LegalBasisListType;
+import ofju.information.profile.constant.LoadMode;
+import ofju.information.profile.constant.ProductBasisType;
 import ofju.information.profile.dto.ErrorDtos.ExceptionDetail;
 import ofju.information.profile.dto.InformationProfileDtos.ExecuteLoadRequest;
 import ofju.information.profile.dto.InformationProfileDtos.ExecuteLoadResponse;
@@ -50,8 +52,18 @@ public class LegalBasisServiceImpl implements LegalBasisService {
     @Override
     @Transactional
     public ExecuteLoadResponse executeLegalBasisLoad(ExecuteLoadRequest request, String requestedBy) {
-        String listType = request.listType().name();
-        files.requireReady(request.documentDirectoryId());
+        return startLoad(request.listType().name(), request.documentDirectoryId(), request.loadMode(), requestedBy);
+    }
+
+    @Override
+    @Transactional
+    public ExecuteLoadResponse executeProductBasisLoad(ProductBasisType baseType, UUID documentDirectoryId, LoadMode loadMode,
+                                                       String requestedBy) {
+        return startLoad(baseType.name(), documentDirectoryId, loadMode, requestedBy);
+    }
+
+    private ExecuteLoadResponse startLoad(String listType, UUID documentDirectoryId, LoadMode loadMode, String requestedBy) {
+        files.requireReady(documentDirectoryId);
         closeStalledLoads(listType);
         if (batches.existsInProgress(listType)) {
             throw ApiException.conflict(MSG_LOAD_IN_PROGRESS, List.of(new ExceptionDetail(
@@ -60,8 +72,8 @@ public class LegalBasisServiceImpl implements LegalBasisService {
         LegalBasisBatch batch = new LegalBasisBatch();
         batch.batchId = UUID.randomUUID();
         batch.listType = listType;
-        batch.loadMode = request.loadMode().name();
-        batch.sourceDocumentId = request.documentDirectoryId();
+        batch.loadMode = loadMode.name();
+        batch.sourceDocumentId = documentDirectoryId;
         batch.status = BatchStatus.EN_PROCESO.name();
         batch.startedAt = LocalDateTime.now(ZoneOffset.UTC);
         batch.loadedBy = requestedBy;
